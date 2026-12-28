@@ -1,7 +1,6 @@
 <script>
 	const contacts = [
-		{ label: 'Email', value: 'alexander.kim.417@gmail.com', href: 'alexander.kim.417@gmail.com' },
-		{ label: 'Phone', value: '617-659-0691', href: 'tel:617-659-0691' },
+		{ label: 'Email', value: 'alexander.kim.417@gmail.com', href: 'mailto:alexander.kim.417@gmail.com' },
 		{ label: 'LinkedIn', value: 'linkedin.com/in/akim42003', href: 'https://www.linkedin.com/in/akim42003' },
 		{ label: 'GitHub', value: 'github.com/akim42003', href: 'https://github.com/akim42003' }
 	];
@@ -17,7 +16,7 @@
 					{#each contacts as contact}
 						<li>
 							<span class="contact-label">{contact.label}:</span>
-							<a href={contact.href} target="_blank" rel="noopener noreferrer">
+							<a href={contact.href} target={contact.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
 								{contact.value}
 							</a>
 						</li>
@@ -34,9 +33,8 @@
 
 <style>
 	.footer {
-		border-top: 1px solid var(--color-border);
-		margin-top: 3rem;
-		padding: 3rem 0 2rem;
+		margin-top: 2rem;
+		padding: 2.5rem 0 2rem;
 	}
 
 	.footer-content {
@@ -44,8 +42,7 @@
 	}
 
 	h3 {
-		font-size: 1.1rem;
-		font-weight: 600;
+		font-size: 1.4rem;
 		margin-bottom: 0.5rem;
 	}
 
@@ -56,11 +53,8 @@
 
 	.contact-list {
 		list-style: none;
-	}
-
-	.contact-list li {
-		margin-bottom: 0.5rem;
-		font-size: 0.9rem;
+		display: grid;
+		gap: 0.35rem;
 	}
 
 	.contact-label {
@@ -68,13 +62,16 @@
 		margin-right: 0.25rem;
 	}
 
-	.footer-bottom {
-		padding-top: 1.5rem;
-		border-top: 1px solid var(--color-border);
+	@media (max-width: 768px) {
+		.footer {
+			margin-top: 0;
+			padding-top: 1.75rem;
+		}
 	}
 
 	.footer-bottom p {
 		color: var(--color-text-muted);
-		font-size: 0.85rem;
+		font-size: 0.95rem;
+		font-style: italic;
 	}
 </style>

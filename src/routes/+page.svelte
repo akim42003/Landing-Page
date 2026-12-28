@@ -2,7 +2,6 @@
     import Navbar from "$lib/components/Navbar.svelte";
     import Hero from "$lib/components/Hero.svelte";
     import About from "$lib/components/About.svelte";
-    import Projects from "$lib/components/Projects.svelte";
     import Publications from "$lib/components/Publications.svelte";
     import Footer from "$lib/components/Footer.svelte";
 </script>
@@ -23,9 +22,6 @@
         <section id="publications">
             <Publications />
         </section>
-        <section id="projects">
-            <Projects />
-        </section>
     </main>
     <Footer />
 </div>
@@ -36,10 +32,17 @@
     }
 
     main {
-        padding-top: 4rem;
+        padding-top: var(--header-h);
     }
 
     section {
-        padding: 3rem 0;
+        padding: 2.5rem 0;
+        scroll-margin-top: calc(var(--header-h) - 2rem);
+    }
+
+    @media (max-width: 768px) {
+        section {
+            padding: 1.75rem 0;
+        }
     }
 </style>

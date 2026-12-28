@@ -1,13 +1,11 @@
 <script>
     import { base } from "$app/paths";
-    import { onMount } from "svelte";
 
-    let collapsedHeight = 0;
-    let heroRight;
-
-    onMount(() => {
-        collapsedHeight = heroRight.clientHeight;
-    });
+    // The photo matches the sidebar's natural height so all three columns
+    // share the same top and bottom lines. The sidebar is not stretched by
+    // the row (align-self: flex-start), so its height never depends on the
+    // photo's size and resizing can't feed back into a growing photo.
+    let sidebarHeight = 0;
 </script>
 
 <div class="container hero fade-in">
@@ -17,11 +15,11 @@
                 src="{base}/lebron.jpg"
                 alt="Alex Kim"
                 class="headshot"
-                style="height: {collapsedHeight || 250}px; width: {collapsedHeight || 250}px;"
+                style="--photo-size: {sidebarHeight ? sidebarHeight + 'px' : '240px'};"
             />
         </div>
 
-        <div class="hero-right" bind:this={heroRight}>
+        <div class="hero-right">
             <h1>Alexander Kim</h1>
 
             <p class="bio">
@@ -29,21 +27,24 @@
                 at <strong>Duke University</strong>.
             </p>
             <p class="bio">
-                As a graduate student, I want to research clinical applications and interpretability of foundation models, multi-agent interoperability, and tinker the representations, topology and geometry of latent spaces.
+                As a graduate student, I research (geometric) representation learning, interpretability, and computer vision. My work strives to bring advances in machine-learning to clinical decision-making with in ways that perform well and are trustworthy. 
             </p>
         </div>
 
-        <div class="hero-links">
+        <div class="hero-links" bind:clientHeight={sidebarHeight}>
             <div class="links-section">
                 <h2>Links</h2>
+                <div class="link-list">
                 <a href="https://github.com/akim42003">Github</a>
                 <a href="https://www.linkedin.com/in/akim42003">LinkedIn</a>
                 <a href="https://scholar.google.com/citations?hl=en&user=_fNDBFgAAAAJ">Google Scholar</a>
                 <a href="{base}/cv.pdf" target="_blank" rel="noopener noreferrer">Academic CV</a>
+                </div>
             </div>
 
             <div class="edu-section">
                 <h2>Education</h2>
+                <div class="edu-list">
                 <div class="edu-item">
                     <img src="{base}/icons/duke.png" alt="Duke University" class="edu-logo" />
                     <div class="edu-text">
@@ -58,6 +59,7 @@
                         <span class="edu-school">Hamilton College (2021-2025)</span>
                     </div>
                 </div>
+                </div>
             </div>
         </div>
     </div>
@@ -65,9 +67,10 @@
 
 <style>
     .hero {
-        padding-top: 2rem;
+        padding-top: 1rem;
     }
 
+    /* Photo, bio and sidebar all rest on one shared bottom line */
     .hero-columns {
         display: flex;
         gap: 3rem;
@@ -78,55 +81,62 @@
         flex: 0 0 auto;
     }
 
+    /* Name pinned to the top line, bio resting on the bottom line */
     .hero-right {
         flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hero-right .bio:first-of-type {
+        margin-top: auto;
     }
 
     .hero-links {
-        flex: 0 0 auto;
+        flex: 0 0 17.5rem;
+        align-self: flex-start;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-    }
-
-    .links-section,
-    .edu-section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.4rem;
+        gap: 1.75rem;
     }
 
     h2 {
         font-size: 1.1rem;
-        font-weight: 600;
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.6rem;
     }
 
-    .hero-links a {
-        font-size: 0.9rem;
-        color: #2563eb;
-    }
-
-    .hero-links a:hover {
-        color: #1d4ed8;
+    .link-list {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+        line-height: 1.4;
     }
 
     .headshot {
+        display: block;
+        width: min(var(--photo-size), 300px);
+        height: min(var(--photo-size), 300px);
         border-radius: 50%;
         object-fit: cover;
-        border: 2px solid var(--color-border);
     }
 
-.edu-item {
+    .edu-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .edu-item {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.1rem 0;
     }
 
     .edu-logo {
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 28px;
         object-fit: contain;
         flex-shrink: 0;
     }
@@ -134,12 +144,7 @@
     .edu-text {
         display: flex;
         flex-direction: column;
-    }
-
-    .edu-degree {
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: var(--color-text);
+        line-height: 1.35;
     }
 
     .edu-school {
@@ -148,23 +153,65 @@
     }
 
     .hero-right h1 {
-        font-size: 2rem;
-        font-weight: 600;
-        margin-bottom: 0.25rem;
+        font-size: clamp(2.2rem, 3.2vw, 3rem);
+        margin-bottom: 1rem;
     }
 
     .bio {
         font-size: 1.1rem;
-        line-height: 1.7;
         margin-bottom: 1.25rem;
     }
 
-    @media (max-width: 768px) {
+    .bio:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Drop the space under the last line so its baseline sits on the
+       photo's bottom edge (progressive: Chrome/Safari support text-box) */
+    .bio:last-child,
+    .edu-item:last-child .edu-school {
+        text-box: trim-end cap alphabetic;
+    }
+
+    /* Likewise drop the space above the first line so cap tops meet
+       the photo's top edge */
+    .hero-right h1,
+    .links-section h2 {
+        text-box: trim-start cap alphabetic;
+    }
+
+    @media (max-width: 1100px) {
         .hero-columns {
-            flex-direction: column;
-            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
         }
 
+        .headshot {
+            width: 220px;
+            height: 220px;
+        }
+
+        .hero-right .bio:first-of-type {
+            margin-top: 0;
+        }
+
+        /* Alignment trims only matter side by side; use natural spacing */
+        .bio:last-child,
+        .edu-item:last-child .edu-school,
+        .hero-right h1,
+        .links-section h2 {
+            text-box: normal;
+        }
+
+        .hero-links {
+            flex: 1 0 100%;
+            flex-direction: row;
+            gap: 3rem;
+            padding-top: 0;
+        }
+    }
+
+    @media (max-width: 600px) {
         .hero-left {
             display: flex;
             justify-content: center;
@@ -172,21 +219,8 @@
         }
 
         .hero-links {
-            width: 100%;
-            flex-direction: row;
-            align-items: flex-start;
-            gap: 2rem;
-        }
-
-        .links-section,
-        .edu-section {
-            flex: 1;
-        }
-    }
-
-    @media (max-width: 600px) {
-        .hero-right {
-            text-align: left;
+            flex-direction: column;
+            gap: 1.75rem;
         }
     }
 </style>

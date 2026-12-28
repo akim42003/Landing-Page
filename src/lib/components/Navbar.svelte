@@ -61,7 +61,6 @@
             <li>
                 <a href="#publications" on:click={closeMenu}>Publications</a>
             </li>
-            <li><a href="#projects" on:click={closeMenu}>Projects</a></li>
             <li>
                 <a
                     href="https://blog.alexmkim.io"
@@ -80,7 +79,6 @@
         left: 0;
         right: 0;
         background: var(--color-bg);
-        border-bottom: 1px solid var(--color-border);
         z-index: 100;
     }
 
@@ -88,17 +86,16 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        height: 4rem;
+        height: var(--header-h);
+    }
+
+    .navbar a {
+        background-image: none;
+        font-style: italic;
     }
 
     .logo {
-        font-weight: 600;
-        font-size: 1.125rem;
-        color: var(--color-text);
-    }
-
-    .logo:hover {
-        color: var(--color-accent);
+        font-size: 1.1rem;
     }
 
     .menu-toggle {
@@ -113,16 +110,12 @@
     .nav-links {
         display: flex;
         list-style: none;
-        gap: 2rem;
+        gap: 1.25rem;
     }
 
-    .nav-links a {
+    .nav-links a:hover,
+    .logo:hover {
         color: var(--color-text-muted);
-        font-size: 0.9rem;
-    }
-
-    .nav-links a:hover {
-        color: var(--color-text);
     }
 
     @media (max-width: 640px) {
@@ -132,14 +125,14 @@
 
         .nav-links {
             position: absolute;
-            top: 4rem;
+            top: var(--header-h);
             left: 0;
             right: 0;
             flex-direction: column;
             background: var(--color-bg);
-            border-bottom: 1px solid var(--color-border);
-            padding: 1rem 1.5rem;
-            gap: 1rem;
+            border-bottom: 1px solid var(--color-rule);
+            padding: 0.5rem 1.25rem 1.25rem;
+            gap: 0.75rem;
             display: none;
         }
 
